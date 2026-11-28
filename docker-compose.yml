@@ -1,0 +1,28 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ird_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ird_luxury_hotel
+      MYSQL_USER: ird_user
+      MYSQL_PASSWORD: ird_secret_password
+      MYSQL_ROOT_PASSWORD: root_secret_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - ird_mysql_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+
+  redis:
+    image: redis:7-alpine
+    container_name: ird_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - ird_redis_data:/data
+
+volumes:
+  ird_mysql_data:
+  ird_redis_data:

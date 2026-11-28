@@ -1,0 +1,16 @@
+# Environment & OS files
+.DS_Store
+Thumbs.db
+*.log
+
+# Backend exclusions
+backend/.env
+backend/vendor/
+backend/storage/*.key
+backend/database/database.sqlite
+
+# Frontend exclusions
+frontend/.env
+frontend/.env.local
+frontend/node_modules/
+frontend/dist/
