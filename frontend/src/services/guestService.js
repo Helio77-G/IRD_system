@@ -19,6 +19,11 @@ export const guestService = {
     return data.session
   },
 
+  async updateLanguage(language) {
+    const { data } = await apiClient.patch('/guest/session/language', { language })
+    return data.session
+  },
+
   async getMenu() {
     const { data } = await apiClient.get('/guest/menu')
     return data
@@ -41,6 +46,11 @@ export const guestService = {
 
   async requestTrayPickup(uuid) {
     const { data } = await apiClient.post(`/guest/orders/${uuid}/tray-pickup`)
+    return data
+  },
+
+  async cancelOrder(uuid, reason = 'Cancelled by guest') {
+    const { data } = await apiClient.post(`/guest/orders/${uuid}/cancel`, { reason })
     return data
   },
 }

@@ -78,4 +78,22 @@ class QrSessionController extends Controller
             'session' => new QrSessionResource($session->refresh()->load('room')),
         ]);
     }
+
+    /**
+     * Persist the guest's selected display language ('en' or 'my') on the active QR session.
+     */
+    public function updateLanguage(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'language' => ['required', 'string', 'in:en,my'],
+        ]);
+
+        $session = $request->attributes->get('qr_session');
+        $session->update(['language' => $validated['language']]);
+
+        return response()->json([
+            'message' => 'Language preference updated.',
+            'session' => new QrSessionResource($session->refresh()->load('room')),
+        ]);
+    }
 }

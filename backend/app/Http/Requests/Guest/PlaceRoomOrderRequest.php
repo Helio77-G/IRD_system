@@ -25,6 +25,7 @@ class PlaceRoomOrderRequest extends FormRequest
             'items.*.selected_modifiers.*.option' => ['required_with:items.*.selected_modifiers', 'string', 'max:160'],
             'items.*.special_notes' => ['nullable', 'string', 'max:300'],
             'payment_method' => ['nullable', Rule::in([
+                PaymentMethod::ChargeToRoom->value,
                 PaymentMethod::RoomFolio->value,
                 PaymentMethod::CardOnDelivery->value,
                 PaymentMethod::CashOnDelivery->value,

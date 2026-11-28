@@ -15,8 +15,10 @@ class MenuCategory extends Model
     protected $fillable = [
         'parent_id',
         'name',
+        'name_my',
         'slug',
         'description',
+        'description_my',
         'image_url',
         'available_from',
         'available_until',

@@ -7,7 +7,18 @@
   body {
     background-color: #0A0A0A;
     color: #F5F5F4;
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', system-ui, sans-serif;
+  }
+
+  /* Prevent Myanmar Unicode script breaking when English letter-spacing utilities are applied */
+  html[lang='my'],
+  html[lang='my'] * {
+    letter-spacing: 0 !important;
+  }
+
+  html[lang='my'] .font-serif {
+    font-family: 'Noto Sans Myanmar', 'Cormorant Garamond', Georgia, serif;
+    line-height: 1.45;
   }
 
   ::-webkit-scrollbar {
@@ -29,6 +40,17 @@
   }
 }
 
+@keyframes luxuryDropIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @layer components {
   .luxury-glass {
     @apply bg-white/5 backdrop-blur-md border border-amber-500/20 rounded-2xl;
@@ -46,5 +68,9 @@
     @apply bg-gradient-to-r from-[#D4AF37] via-[#F5D061] to-[#D4AF37] text-[#0A0A0A] font-semibold
            tracking-wide transition-all duration-300 hover:shadow-gold-glow hover:brightness-105
            active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .animate-luxury-drop {
+    animation: luxuryDropIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }

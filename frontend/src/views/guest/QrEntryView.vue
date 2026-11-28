@@ -7,10 +7,14 @@ import GlassCard from '@/components/common/GlassCard.vue'
 import GoldButton from '@/components/common/GoldButton.vue'
 import { guestService } from '@/services/guestService'
 import { useQrSessionStore } from '@/stores/qrSessionStore'
+import { useLocaleStore } from '@/stores/localeStore'
+import { useI18n } from '@/composables/useI18n'
 
 const route = useRoute()
 const router = useRouter()
 const qrSessionStore = useQrSessionStore()
+const localeStore = useLocaleStore()
+const { t } = useI18n()
 
 const demoRooms = ref([])
 const loadingRooms = ref(false)
@@ -26,8 +30,10 @@ async function activateSuiteSession(qrToken, demoPinHint = null) {
   try {
     const res = await guestService.startQrSession(qrToken)
     qrSessionStore.setSession(res.session, demoPinHint)
-    toast.success(`Welcome to Suite ${res.session.room.room_number}`)
-    router.replace({ name: 'guest.menu' })
+    localeStore.resetChoice()
+
+    // Immediately show the two Language Choice Cards (English & Burmese) after scanning QR
+    router.replace({ name: 'guest.languageSelect' })
   } catch (err) {
     const msg =
       err.response?.data?.errors?.qr_secret_token?.[0] ||
@@ -70,7 +76,7 @@ onMounted(async () => {
         @click="router.push({ name: 'portal.welcome' })"
       >
         <ArrowLeft class="h-4 w-4" />
-        Back to Portal
+        {{ t('qrEntry.backToPortal') }}
       </button>
 
       <GoldButton
@@ -78,7 +84,7 @@ onMounted(async () => {
         variant="outline"
         @click="router.push({ name: 'guest.menu' })"
       >
-        Resume Suite {{ qrSessionStore.room?.room_number }}
+        {{ t('qrEntry.resumeSuite', { room: qrSessionStore.room?.room_number }) }}
       </GoldButton>
     </div>
 
@@ -87,15 +93,13 @@ onMounted(async () => {
       <div class="max-w-2xl space-y-3">
         <div class="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-[#121212] px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-[#F5D061]">
           <QrCode class="h-3.5 w-3.5" />
-          Suite QR &amp; Dynamic PMS Token
+          {{ t('qrEntry.badge') }}
         </div>
         <h1 class="font-serif text-3xl font-semibold text-stone-100 md:text-4xl">
-          Scan Your In-Suite QR Stand
+          {{ t('qrEntry.title') }}
         </h1>
         <p class="text-sm leading-relaxed text-stone-400">
-          Select an occupied suite below to simulate scanning the physical suite QR code.
-          Protected by <code class="text-[#F5D061]">VerifyRoomToken</code> middleware with dynamic PMS check-in tokens
-          and 4-digit check-in PIN verification.
+          {{ t('qrEntry.subtitle') }}
         </p>
       </div>
 
@@ -123,7 +127,7 @@ onMounted(async () => {
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="font-serif text-2xl font-bold text-[#F5D061]">
-                Suite {{ suite.room_number }}
+                {{ t('brand.suiteLabel', { room: suite.room_number }) }}
               </span>
               <span
                 v-if="suite.is_vip"
@@ -135,14 +139,14 @@ onMounted(async () => {
             </div>
 
             <span
-              class="rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize"
+              class="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
               :class="
                 suite.status === 'occupied'
                   ? 'border border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
                   : 'border border-stone-600 bg-white/5 text-stone-400'
               "
             >
-              {{ suite.status }}
+              {{ suite.status === 'occupied' ? t('qrEntry.statusOccupied') : t('qrEntry.statusVacant') }}
             </span>
           </div>
 
@@ -155,16 +159,15 @@ onMounted(async () => {
 
           <div class="space-y-1 text-xs text-stone-300">
             <p>
-              <span class="text-stone-500">Registered Guest: </span>
-              {{ suite.current_guest_name || 'Unoccupied (Check-In Required)' }}
+              <span class="text-stone-500">{{ t('qrEntry.registeredGuest') }}: </span>
+              {{ suite.current_guest_name || t('qrEntry.unoccupiedText') }}
             </p>
             <p v-if="suite.status === 'occupied'" class="flex items-center gap-1.5 text-stone-400">
               <Lock class="h-3 w-3 text-[#D4AF37]" />
               <span v-if="suite.pin_required">
-                Checkout PIN Required (Demo PIN:
-                <strong class="font-mono text-[#F5D061]">{{ suite.demo_pin_hint }}</strong>)
+                {{ t('qrEntry.pinRequiredHint', { pin: suite.demo_pin_hint }) }}
               </span>
-              <span v-else>Seamless VIP Mode (PIN Optional)</span>
+              <span v-else>{{ t('qrEntry.vipTrustMode') }}</span>
             </p>
           </div>
         </div>
@@ -183,8 +186,8 @@ onMounted(async () => {
           <DoorClosed v-else class="h-4 w-4" />
           {{
             suite.status === 'occupied'
-              ? `Enter Suite ${suite.room_number} Dining`
-              : `Test Security Block (Vacant Suite)`
+              ? t('qrEntry.enterSuiteBtn', { room: suite.room_number })
+              : t('qrEntry.testVacantBtn')
           }}
         </GoldButton>
       </GlassCard>
@@ -196,12 +199,12 @@ onMounted(async () => {
         <div class="flex-1 space-y-1.5">
           <label class="flex items-center gap-1.5 text-xs uppercase tracking-wider text-stone-400">
             <KeyRound class="h-3.5 w-3.5 text-[#D4AF37]" />
-            Or Enter Suite QR Secret / PMS Dynamic Session Token
+            {{ t('qrEntry.manualLabel') }}
           </label>
           <input
             v-model="manualToken"
             type="text"
-            placeholder="Paste 64-char token..."
+            :placeholder="t('qrEntry.manualPlaceholder')"
             class="w-full rounded-xl border border-amber-500/20 bg-[#0A0A0A] px-4 py-2.5 text-sm text-stone-100 placeholder:text-stone-600 focus:border-[#D4AF37] focus:outline-none"
           />
         </div>
@@ -210,7 +213,7 @@ onMounted(async () => {
           :disabled="!manualToken.trim() || Boolean(startingToken)"
           @click="activateSuiteSession(manualToken.trim())"
         >
-          Authenticate Token
+          {{ t('qrEntry.authenticateBtn') }}
         </GoldButton>
       </div>
     </GlassCard>

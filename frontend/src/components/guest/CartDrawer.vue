@@ -4,6 +4,7 @@ import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-vue-next'
 import GoldButton from '@/components/common/GoldButton.vue'
 import { useCartStore } from '@/stores/cartStore'
 import { useCurrency } from '@/composables/useCurrency'
+import { useI18n } from '@/composables/useI18n'
 
 defineProps({
   open: {
@@ -17,6 +18,7 @@ const emit = defineEmits(['close'])
 const router = useRouter()
 const cartStore = useCartStore()
 const { formatMoney } = useCurrency()
+const { t, localized } = useI18n()
 
 function lineItemTotal(entry) {
   const modPrice = (entry.selectedModifiers || []).reduce(
@@ -44,8 +46,8 @@ function goToCheckout() {
           <div class="flex items-center gap-3">
             <ShoppingBag class="h-5 w-5 text-[#D4AF37]" />
             <div>
-              <h3 class="font-serif text-xl font-semibold text-stone-100">Your Dining Tray</h3>
-              <p class="text-xs text-stone-400">{{ cartStore.totalItems }} curated item(s)</p>
+              <h3 class="font-serif text-xl font-semibold text-stone-100">{{ t('cart.title') }}</h3>
+              <p class="text-xs text-stone-400">{{ t('cart.itemCount', { count: cartStore.totalItems }) }}</p>
             </div>
           </div>
 
@@ -64,8 +66,8 @@ function goToCheckout() {
             class="flex h-full flex-col items-center justify-center text-center text-stone-400"
           >
             <ShoppingBag class="mb-3 h-10 w-10 text-amber-500/30" />
-            <p class="font-serif text-xl text-stone-200">Your tray is currently empty</p>
-            <p class="mt-1 text-xs">Explore our curated culinary menu to add dishes.</p>
+            <p class="font-serif text-xl text-stone-200">{{ t('cart.emptyTitle') }}</p>
+            <p class="mt-1 text-xs">{{ t('cart.emptyDesc') }}</p>
           </div>
 
           <div
@@ -76,7 +78,7 @@ function goToCheckout() {
             <div class="flex items-start justify-between gap-3">
               <div>
                 <p class="font-serif text-lg font-semibold text-stone-100">
-                  {{ entry.name }}
+                  {{ localized(entry, 'name') }}
                 </p>
                 <ul v-if="entry.selectedModifiers?.length" class="mt-1 space-y-0.5 text-xs text-stone-400">
                   <li v-for="mod in entry.selectedModifiers" :key="`${mod.group}-${mod.option}`">
@@ -133,16 +135,16 @@ function goToCheckout() {
           class="space-y-4 border-t border-amber-500/15 bg-[#0A0A0A] px-6 py-5"
         >
           <div class="flex items-center justify-between text-sm">
-            <span class="text-stone-400">Estimated Subtotal</span>
+            <span class="text-stone-400">{{ t('cart.estimatedSubtotal') }}</span>
             <span class="font-serif text-xl font-semibold text-[#F5D061]">
               {{ formatMoney(cartStore.subtotal) }}
             </span>
           </div>
           <p class="text-[11px] text-stone-500">
-            Service charge (10%) and applicable taxes are calculated at checkout.
+            {{ t('cart.taxNotice') }}
           </p>
           <GoldButton class="w-full py-3" @click="goToCheckout">
-            Proceed to Suite Checkout
+            {{ t('cart.proceedCheckout') }}
           </GoldButton>
         </div>
       </aside>

@@ -23,11 +23,13 @@ import { guestService } from '@/services/guestService'
 import { useQrSessionStore } from '@/stores/qrSessionStore'
 import { useCartStore } from '@/stores/cartStore'
 import { useCurrency } from '@/composables/useCurrency'
+import { useI18n } from '@/composables/useI18n'
 
 const router = useRouter()
 const qrSessionStore = useQrSessionStore()
 const cartStore = useCartStore()
 const { formatMoney } = useCurrency()
+const { t, localized } = useI18n()
 
 const loading = ref(true)
 const categories = ref([])
@@ -39,19 +41,19 @@ const selectedItem = ref(null)
 const modifierModalOpen = ref(false)
 const cartDrawerOpen = ref(false)
 
-const dietaryOptions = [
-  { key: 'all', label: 'All Selections' },
-  { key: 'signature', label: "Chef's Signature" },
-  { key: 'gluten_free', label: 'Gluten-Free' },
-  { key: 'vegetarian', label: 'Vegetarian' },
-  { key: 'vegan', label: 'Vegan' },
-]
+const dietaryOptions = computed(() => [
+  { key: 'all', label: t('menu.dietaryAll') },
+  { key: 'signature', label: t('menu.dietarySignature') },
+  { key: 'gluten_free', label: t('menu.dietaryGlutenFree') },
+  { key: 'vegetarian', label: t('menu.dietaryVegetarian') },
+  { key: 'vegan', label: t('menu.dietaryVegan') },
+])
 
 const greetingTime = computed(() => {
   const hour = new Date().getHours()
-  if (hour < 12) return 'Good Morning'
-  if (hour < 17) return 'Good Afternoon'
-  return 'Good Evening'
+  if (hour < 12) return t('menu.goodMorning')
+  if (hour < 17) return t('menu.goodAfternoon')
+  return t('menu.goodEvening')
 })
 
 const filteredCategories = computed(() => {
@@ -66,7 +68,9 @@ const filteredCategories = computed(() => {
         const matchesSearch =
           !q ||
           item.name.toLowerCase().includes(q) ||
-          (item.short_description || '').toLowerCase().includes(q)
+          (item.name_my || '').toLowerCase().includes(q) ||
+          (item.short_description || '').toLowerCase().includes(q) ||
+          (item.short_description_my || '').toLowerCase().includes(q)
         return matchesDietary && matchesSearch
       })
       return { ...cat, items }
@@ -82,11 +86,11 @@ async function loadMenu() {
   } catch (err) {
     if (err.response?.status === 401 || err.response?.status === 403) {
       qrSessionStore.clearSession()
-      toast.error('Your suite session expired. Please scan your room QR code again.')
+      toast.error(t('menu.sessionExpired'))
       router.replace({ name: 'guest.qrEntry' })
       return
     }
-    toast.error('Unable to load the in-room dining menu.')
+    toast.error(t('menu.loadError'))
   } finally {
     loading.value = false
   }
@@ -101,7 +105,7 @@ function openItemCustomization(item) {
 function handleAddToCart(cartLine) {
   cartStore.addItem(cartLine)
   modifierModalOpen.value = false
-  toast.success(`Added ${cartLine.name} to your suite tray`)
+  toast.success(t('menu.addedToast', { name: localized(cartLine, 'name') }))
 }
 
 function switchSuite() {
@@ -123,14 +127,14 @@ onMounted(() => {
         <div class="space-y-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="rounded-full border border-amber-500/35 bg-[#D4AF37]/15 px-3 py-0.5 text-xs font-semibold text-[#F5D061]">
-              Suite {{ qrSessionStore.room?.room_number }}
+              {{ t('brand.suiteLabel', { room: qrSessionStore.room?.room_number }) }}
             </span>
             <span
               v-if="qrSessionStore.room?.is_vip"
               class="inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-400/20 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#FAE29C]"
             >
               <Crown class="h-3 w-3" />
-              VIP Priority Service
+              {{ t('menu.vipPriority') }}
             </span>
             <span class="text-xs text-stone-400">
               {{ qrSessionStore.room?.room_type }}
@@ -140,19 +144,18 @@ onMounted(() => {
           <h1 class="font-serif text-3xl font-semibold text-stone-100 md:text-4xl">
             {{ greetingTime }},
             <span class="luxury-gold-text">
-              {{ qrSessionStore.guestName || 'Distinguished Guest' }}
+              {{ qrSessionStore.guestName || t('menu.distinguishedGuest') }}
             </span>
           </h1>
           <p class="text-sm text-stone-400">
-            All selections are freshly prepared to order and delivered directly to Suite
-            {{ qrSessionStore.room?.room_number }}.
+            {{ t('menu.suiteTagline', { room: qrSessionStore.room?.room_number }) }}
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
           <GoldButton variant="outline" @click="router.push({ name: 'guest.orders' })">
             <History class="h-4 w-4" />
-            My Orders
+            {{ t('menu.myOrders') }}
           </GoldButton>
 
           <button
@@ -161,7 +164,7 @@ onMounted(() => {
             @click="switchSuite"
           >
             <RefreshCw class="h-3.5 w-3.5" />
-            Switch Suite
+            {{ t('menu.switchSuite') }}
           </button>
         </div>
       </div>
@@ -174,7 +177,7 @@ onMounted(() => {
         <input
           v-model="searchQuery"
           type="text"
-          placeholder="Search Wagyu, caviar, champagne, truffle, soufflé..."
+          :placeholder="t('menu.searchPlaceholder')"
           class="w-full rounded-2xl border border-amber-500/20 bg-[#121212] py-3.5 pl-11 pr-4 text-sm text-stone-100 placeholder:text-stone-500 focus:border-[#D4AF37] focus:outline-none"
         />
       </div>
@@ -191,7 +194,7 @@ onMounted(() => {
           "
           @click="activeCategorySlug = 'all'"
         >
-          Full Culinary Menu
+          {{ t('menu.fullMenu') }}
         </button>
 
         <button
@@ -206,7 +209,7 @@ onMounted(() => {
           "
           @click="activeCategorySlug = cat.slug"
         >
-          {{ cat.name }}
+          {{ localized(cat, 'name') }}
         </button>
       </div>
 
@@ -239,10 +242,10 @@ onMounted(() => {
       <section v-for="category in filteredCategories" :key="category.id" class="space-y-5">
         <div class="border-b border-amber-500/15 pb-3">
           <h2 class="font-serif text-2xl font-semibold text-stone-100 md:text-3xl">
-            {{ category.name }}
+            {{ localized(category, 'name') }}
           </h2>
-          <p v-if="category.description" class="mt-1 text-sm text-stone-400">
-            {{ category.description }}
+          <p v-if="localized(category, 'description')" class="mt-1 text-sm text-stone-400">
+            {{ localized(category, 'description') }}
           </p>
         </div>
 
@@ -259,7 +262,7 @@ onMounted(() => {
             <div v-if="item.image_url" class="relative h-44 w-full overflow-hidden bg-[#121212]">
               <img
                 :src="item.image_url"
-                :alt="item.name"
+                :alt="localized(item, 'name')"
                 loading="lazy"
                 class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
@@ -271,14 +274,14 @@ onMounted(() => {
                   class="inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-[#0A0A0A]/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#F5D061] backdrop-blur-sm"
                 >
                   <Sparkles class="h-2.5 w-2.5" />
-                  Signature
+                  {{ t('menu.signatureBadge') }}
                 </span>
                 <span
                   v-if="item.is_alcoholic"
                   class="inline-flex items-center gap-1 rounded-full border border-purple-400/40 bg-[#0A0A0A]/80 px-2.5 py-0.5 text-[10px] text-purple-200 backdrop-blur-sm"
                 >
                   <Wine class="h-2.5 w-2.5" />
-                  Cellar
+                  {{ t('menu.cellarBadge') }}
                 </span>
               </div>
 
@@ -293,7 +296,7 @@ onMounted(() => {
               <div class="space-y-2.5">
                 <div class="flex items-start justify-between gap-4">
                   <h3 class="font-serif text-xl font-semibold text-stone-100">
-                    {{ item.name }}
+                    {{ localized(item, 'name') }}
                   </h3>
                   <span v-if="!item.image_url" class="shrink-0 font-serif text-xl font-bold text-[#F5D061]">
                     {{ formatMoney(item.price, item.currency) }}
@@ -301,13 +304,13 @@ onMounted(() => {
                 </div>
 
                 <p class="text-sm leading-relaxed text-stone-400">
-                  {{ item.short_description }}
+                  {{ localized(item, 'short_description') }}
                 </p>
 
                 <div class="flex flex-wrap items-center gap-2 text-[11px] text-stone-400">
                   <span class="inline-flex items-center gap-1 rounded-md bg-[#0A0A0A] px-2 py-1">
                     <Clock class="h-3 w-3 text-[#D4AF37]" />
-                    {{ item.preparation_time_minutes }} min
+                    {{ item.preparation_time_minutes }} {{ t('menu.minUnit') }}
                   </span>
                   <span
                     v-if="item.calories"
@@ -317,7 +320,7 @@ onMounted(() => {
                     {{ item.calories }} kcal
                   </span>
                   <span
-                    v-for="tag in (item.dietary_tags || []).filter((t) => t !== 'signature')"
+                    v-for="tag in (item.dietary_tags || []).filter((tg) => tg !== 'signature')"
                     :key="tag"
                     class="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 capitalize text-stone-300"
                   >
@@ -328,7 +331,7 @@ onMounted(() => {
 
               <div class="flex items-center justify-between border-t border-white/5 pt-3">
                 <span class="text-xs text-stone-500">
-                  {{ item.modifier_groups?.length ? 'Customizable options available' : 'Prepared to order' }}
+                  {{ item.modifier_groups?.length ? t('menu.customizableHint') : t('menu.preparedToOrder') }}
                 </span>
 
                 <button
@@ -337,7 +340,7 @@ onMounted(() => {
                   @click.stop="openItemCustomization(item)"
                 >
                   <Plus class="h-3.5 w-3.5" />
-                  {{ item.modifier_groups?.length ? 'Customize' : 'Add' }}
+                  {{ item.modifier_groups?.length ? t('menu.customizeBtn') : t('menu.addBtn') }}
                 </button>
               </div>
             </div>
@@ -347,7 +350,7 @@ onMounted(() => {
     </div>
 
     <GlassCard v-else class="py-12 text-center text-stone-400">
-      No culinary items match your current filter. Try clearing your search.
+      {{ t('menu.emptyFilter') }}
     </GlassCard>
 
     <!-- Floating Champagne Gold Cart Bar -->
@@ -364,7 +367,7 @@ onMounted(() => {
           <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#0A0A0A] text-xs font-bold text-[#F5D061]">
             {{ cartStore.totalItems }}
           </span>
-          <span class="text-sm font-semibold">View Suite Dining Tray</span>
+          <span class="text-sm font-semibold">{{ t('menu.viewTray') }}</span>
         </span>
         <span class="flex items-center gap-2 font-serif text-lg font-bold">
           {{ formatMoney(cartStore.subtotal) }}

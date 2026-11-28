@@ -44,10 +44,9 @@ class RoomOrder extends Model
         'allergy_notes',
         'scheduled_for',
         'estimated_delivery_at',
-        'confirmed_at',
-        'preparing_at',
+        'accepted_at',
+        'cooking_at',
         'ready_at',
-        'dispatched_at',
         'delivered_at',
         'tray_pickup_requested_at',
         'tray_collected_at',
@@ -75,10 +74,9 @@ class RoomOrder extends Model
             'guest_count' => 'integer',
             'scheduled_for' => 'datetime',
             'estimated_delivery_at' => 'datetime',
-            'confirmed_at' => 'datetime',
-            'preparing_at' => 'datetime',
+            'accepted_at' => 'datetime',
+            'cooking_at' => 'datetime',
             'ready_at' => 'datetime',
-            'dispatched_at' => 'datetime',
             'delivered_at' => 'datetime',
             'tray_pickup_requested_at' => 'datetime',
             'tray_collected_at' => 'datetime',
@@ -101,6 +99,11 @@ class RoomOrder extends Model
                 );
             }
         });
+    }
+
+    public function canTransitionTo(OrderStatus $nextStatus): bool
+    {
+        return $this->status->canTransitionTo($nextStatus);
     }
 
     public function room(): BelongsTo

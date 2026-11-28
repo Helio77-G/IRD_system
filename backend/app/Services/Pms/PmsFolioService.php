@@ -6,6 +6,7 @@ use App\Enums\PaymentStatus;
 use App\Enums\PmsFolioAction;
 use App\Models\PmsFolioLog;
 use App\Models\RoomOrder;
+use Illuminate\Support\Str;
 
 class PmsFolioService
 {
@@ -14,10 +15,12 @@ class PmsFolioService
     ) {}
 
     /**
-     * Idempotently post an order charge to the guest's room folio.
+     * Idempotently post an order charge to the guest's active PMS room folio.
      */
     public function postOrderCharge(RoomOrder $order, ?int $initiatedByUserId = null): PmsFolioLog
     {
+        $order->loadMissing(['room', 'items']);
+
         $idempotencyKey = hash('sha256', sprintf('room_order:%d:action:charge', $order->id));
 
         $existing = PmsFolioLog::where('idempotency_key', $idempotencyKey)->first();
@@ -90,5 +93,60 @@ class PmsFolioService
         }
 
         return $log->refresh();
+    }
+
+    /**
+     * Idempotently void a previously posted PMS folio charge when a pending order is cancelled.
+     */
+    public function voidOrderCharge(RoomOrder $order, ?int $initiatedByUserId = null): ?PmsFolioLog
+    {
+        $chargeLog = PmsFolioLog::where('room_order_id', $order->id)
+            ->where('action_type', PmsFolioAction::Charge)
+            ->where('status', 'success')
+            ->first();
+
+        if (! $chargeLog) {
+            return null;
+        }
+
+        $idempotencyKey = hash('sha256', sprintf('room_order:%d:action:void', $order->id));
+
+        $existingVoid = PmsFolioLog::where('idempotency_key', $idempotencyKey)->first();
+        if ($existingVoid && $existingVoid->status === 'success') {
+            return $existingVoid;
+        }
+
+        $voidTxnId = 'MOCK-VOID-'.strtoupper(Str::random(10));
+
+        $voidLog = $existingVoid ?? PmsFolioLog::create([
+            'room_order_id' => $order->id,
+            'room_id' => $order->room_id,
+            'initiated_by_user_id' => $initiatedByUserId,
+            'idempotency_key' => $idempotencyKey,
+            'pms_provider' => $chargeLog->pms_provider,
+            'pms_reservation_id' => $chargeLog->pms_reservation_id,
+            'pms_folio_number' => $chargeLog->pms_folio_number,
+            'pms_transaction_id' => $voidTxnId,
+            'action_type' => PmsFolioAction::Void,
+            'amount' => -1 * abs((float) $chargeLog->amount),
+            'currency' => $chargeLog->currency,
+            'status' => 'success',
+            'attempt_count' => 1,
+            'http_status_code' => 200,
+            'request_payload' => [
+                'void_transaction_id' => $chargeLog->pms_transaction_id,
+                'reason' => $order->cancellation_reason ?? 'Cancelled while pending',
+            ],
+            'response_payload' => [
+                'status' => 'VOIDED',
+                'voidTransactionId' => $voidTxnId,
+                'originalTransactionId' => $chargeLog->pms_transaction_id,
+            ],
+            'posted_at' => now(),
+        ]);
+
+        $order->update(['payment_status' => PaymentStatus::Voided]);
+
+        return $voidLog;
     }
 }

@@ -21,23 +21,23 @@ return new class extends Migration
             $table->string('guest_name', 150)->nullable();
             $table->boolean('is_vip')->default(false);
 
+            // Strict Phase 3 State Machine: pending -> accepted -> cooking -> ready -> delivered (+ cancelled while pending)
             $table->enum('status', [
                 'pending',
-                'confirmed',
-                'preparing',
-                'ready_for_delivery',
-                'on_the_way',
+                'accepted',
+                'cooking',
+                'ready',
                 'delivered',
-                'tray_collected',
                 'cancelled',
             ])->default('pending');
 
             $table->enum('payment_method', [
+                'charge_to_room',
                 'room_folio',
                 'card_on_delivery',
                 'cash_on_delivery',
                 'complimentary',
-            ])->default('room_folio');
+            ])->default('charge_to_room');
 
             $table->enum('payment_status', [
                 'unpaid',
@@ -65,16 +65,17 @@ return new class extends Migration
             $table->timestamp('scheduled_for')->nullable();
             $table->timestamp('estimated_delivery_at')->nullable();
 
-            $table->timestamp('confirmed_at')->nullable();
-            $table->timestamp('preparing_at')->nullable();
+            // State machine timestamps
+            $table->timestamp('accepted_at')->nullable();
+            $table->timestamp('cooking_at')->nullable();
             $table->timestamp('ready_at')->nullable();
-            $table->timestamp('dispatched_at')->nullable();
             $table->timestamp('delivered_at')->nullable();
             $table->timestamp('tray_pickup_requested_at')->nullable();
             $table->timestamp('tray_collected_at')->nullable();
             $table->timestamp('cancelled_at')->nullable();
             $table->string('cancellation_reason', 255)->nullable();
 
+            // Telegram Bot message tracking for live inline button edits
             $table->string('telegram_message_id', 64)->nullable();
 
             $table->timestamps();

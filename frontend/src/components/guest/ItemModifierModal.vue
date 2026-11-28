@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { AlertTriangle, Check, Clock, Minus, Plus, Sparkles, X } from 'lucide-vue-next'
 import GoldButton from '@/components/common/GoldButton.vue'
 import { useCurrency } from '@/composables/useCurrency'
+import { useI18n } from '@/composables/useI18n'
 
 const props = defineProps({
   item: {
@@ -18,6 +19,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'add-to-cart'])
 
 const { formatMoney } = useCurrency()
+const { t, localized } = useI18n()
 
 const quantity = ref(1)
 const specialNotes = ref('')
@@ -35,7 +37,6 @@ watch(
         if (group.multiple) {
           initial[group.name] = []
         } else {
-          // Pre-select first option when a single-choice group is required
           initial[group.name] = group.required && group.options?.length ? group.options[0].label : ''
         }
       }
@@ -93,6 +94,7 @@ function handleAdd() {
   emit('add-to-cart', {
     menuItemId: props.item.id,
     name: props.item.name,
+    name_my: props.item.name_my || props.item.name,
     unitPrice: Number(props.item.price),
     quantity: quantity.value,
     selectedModifiers: selectedModifiersList.value,
@@ -121,15 +123,15 @@ function handleAdd() {
                 class="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-[#D4AF37]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-[#F5D061]"
               >
                 <Sparkles class="h-3 w-3" />
-                Chef's Signature
+                {{ t('modifierModal.signature') }}
               </span>
               <span class="inline-flex items-center gap-1 text-xs text-stone-400">
                 <Clock class="h-3.5 w-3.5 text-[#D4AF37]" />
-                ~{{ item.preparation_time_minutes }} min
+                ~{{ item.preparation_time_minutes }} {{ t('menu.minUnit') }}
               </span>
             </div>
             <h3 class="font-serif text-2xl font-semibold text-stone-100">
-              {{ item.name }}
+              {{ localized(item, 'name') }}
             </h3>
             <p class="text-sm font-medium text-[#F5D061]">
               {{ formatMoney(item.price, item.currency) }}
@@ -148,7 +150,7 @@ function handleAdd() {
         <!-- Scrollable Body -->
         <div class="flex-1 space-y-6 overflow-y-auto px-6 py-5">
           <p class="text-sm leading-relaxed text-stone-300">
-            {{ item.description || item.short_description }}
+            {{ localized(item, 'description') || localized(item, 'short_description') }}
           </p>
 
           <!-- Allergens notice -->
@@ -158,7 +160,7 @@ function handleAdd() {
           >
             <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0 text-[#F5D061]" />
             <span>
-              <strong class="text-[#F5D061]">Allergens:</strong>
+              <strong class="text-[#F5D061]">{{ t('modifierModal.allergens') }}:</strong>
               {{ item.allergens.join(', ') }}
             </span>
           </div>
@@ -181,7 +183,7 @@ function handleAdd() {
                     : 'border border-white/10 bg-white/5 text-stone-400'
                 "
               >
-                {{ group.required ? 'Required' : 'Optional' }}
+                {{ group.required ? t('modifierModal.required') : t('modifierModal.optional') }}
               </span>
             </div>
 
@@ -238,13 +240,13 @@ function handleAdd() {
           <!-- Per-dish Special Notes -->
           <div class="space-y-2">
             <label class="block text-xs font-medium uppercase tracking-wider text-stone-400">
-              Chef's Culinary Notes (Optional)
+              {{ t('modifierModal.notesLabel') }}
             </label>
             <textarea
               v-model="specialNotes"
               rows="2"
               maxlength="300"
-              placeholder="e.g., Sauce on the side, extra warm brioche, light seasoning..."
+              :placeholder="t('modifierModal.notesPlaceholder')"
               class="w-full rounded-xl border border-amber-500/20 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-stone-100 placeholder:text-stone-600 focus:border-[#D4AF37] focus:outline-none"
             />
           </div>
@@ -273,7 +275,7 @@ function handleAdd() {
           </div>
 
           <GoldButton class="flex-1 py-3" @click="handleAdd">
-            Add to Suite Order · {{ formatMoney(lineTotal, item.currency) }}
+            {{ t('modifierModal.addToOrder') }} · {{ formatMoney(lineTotal, item.currency) }}
           </GoldButton>
         </div>
       </div>

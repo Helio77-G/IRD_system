@@ -63,7 +63,7 @@ class GuestOrderController extends Controller
     }
 
     public function requestTrayPickup(Request $request, string $uuid, RequestTrayPickupAction $action): JsonResponse
-    {
+    {   
         /** @var QrSession $session */
         $session = $request->attributes->get('qr_session');
 
@@ -73,7 +73,7 @@ class GuestOrderController extends Controller
 
         $updatedOrder = $action->execute($order);
 
-        return response()->json([
+        return response()->js   on([
             'message' => 'Our butler team has been notified to collect your dining tray.',
             'order' => new RoomOrderResource($updatedOrder),
         ]);

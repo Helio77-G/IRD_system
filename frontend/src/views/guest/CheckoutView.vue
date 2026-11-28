@@ -19,13 +19,15 @@ import { guestService } from '@/services/guestService'
 import { useCartStore } from '@/stores/cartStore'
 import { useQrSessionStore } from '@/stores/qrSessionStore'
 import { useCurrency } from '@/composables/useCurrency'
+import { useI18n } from '@/composables/useI18n'
 
 const router = useRouter()
 const cartStore = useCartStore()
 const qrSessionStore = useQrSessionStore()
 const { formatMoney } = useCurrency()
+const { t, localized } = useI18n()
 
-const paymentMethod = ref('room_folio')
+const paymentMethod = ref('charge_to_room')
 const tipAmount = ref(0)
 const pinCode = ref('')
 const pinError = ref('')
@@ -48,33 +50,33 @@ const grandTotal = computed(() =>
   )
 )
 
-const paymentOptions = [
+const paymentOptions = computed(() => [
   {
-    value: 'room_folio',
-    title: 'Charge to Suite Folio (PMS)',
-    subtitle: 'Posted automatically to your room reservation upon confirmation',
+    value: 'charge_to_room',
+    title: t('checkout.payFolioTitle'),
+    subtitle: t('checkout.payFolioDesc'),
     icon: Hotel,
   },
   {
     value: 'card_on_delivery',
-    title: 'Card Terminal on Delivery',
-    subtitle: 'Wireless chip & contactless terminal brought by your butler',
+    title: t('checkout.payCardTitle'),
+    subtitle: t('checkout.payCardDesc'),
     icon: CreditCard,
   },
   {
     value: 'cash_on_delivery',
-    title: 'Cash on Delivery',
-    subtitle: 'Settle directly with your butler upon tray arrival',
+    title: t('checkout.payCashTitle'),
+    subtitle: t('checkout.payCashDesc'),
     icon: Wallet,
   },
-]
+])
 
 async function submitOrder() {
   if (!cartStore.items.length || submitting.value) return
   pinError.value = ''
 
   if (qrSessionStore.needsPinForOrder && !pinCode.value.trim()) {
-    pinError.value = 'Please enter your 4-digit check-in PIN (or last 4 digits of your phone).'
+    pinError.value = t('checkout.pinRequiredError')
     toast.error(pinError.value)
     return
   }
@@ -105,12 +107,16 @@ async function submitOrder() {
       qrSessionStore.markPinVerified()
     }
     cartStore.clearCart()
-    toast.success('Order confirmed! Our culinary team has received your ticket.')
+    toast.success(t('checkout.orderSuccess'))
     router.replace({ name: 'guest.orderTrack', params: { uuid: res.order.uuid } })
   } catch (err) {
     const code = err.response?.data?.code
-    const message = err.response?.data?.message || 'Unable to place your order. Please try again.'
-    if (code === 'PIN_VERIFICATION_REQUIRED' || code === 'INVALID_ROOM_PIN' || code === 'PIN_TOO_MANY_ATTEMPTS') {
+    const message = err.response?.data?.message || t('checkout.orderError')
+    if (
+      code === 'PIN_VERIFICATION_REQUIRED' ||
+      code === 'INVALID_ROOM_PIN' ||
+      code === 'PIN_TOO_MANY_ATTEMPTS'
+    ) {
       pinError.value = message
     }
     toast.error(message)
@@ -128,13 +134,13 @@ async function submitOrder() {
       @click="router.push({ name: 'guest.menu' })"
     >
       <ArrowLeft class="h-4 w-4" />
-      Back to Menu
+      {{ t('checkout.backToMenu') }}
     </button>
 
     <div v-if="!cartStore.items.length">
       <GlassCard class="py-12 text-center space-y-4">
-        <p class="font-serif text-2xl text-stone-200">Your suite dining tray is empty</p>
-        <GoldButton @click="router.push({ name: 'guest.menu' })">Explore Menu</GoldButton>
+        <p class="font-serif text-2xl text-stone-200">{{ t('checkout.emptyTitle') }}</p>
+        <GoldButton @click="router.push({ name: 'guest.menu' })">{{ t('checkout.exploreMenu') }}</GoldButton>
       </GlassCard>
     </div>
 
@@ -143,14 +149,14 @@ async function submitOrder() {
       <div class="space-y-6 lg:col-span-3">
         <GlassCard class="space-y-5">
           <h1 class="font-serif text-3xl font-semibold text-stone-100">
-            Suite {{ qrSessionStore.room?.room_number }} Dining Preferences
+            {{ t('checkout.preferencesTitle', { room: qrSessionStore.room?.room_number }) }}
           </h1>
 
           <!-- Cutlery / Guest count -->
           <div class="space-y-2">
             <label class="flex items-center gap-2 text-xs uppercase tracking-wider text-stone-400">
               <Users class="h-4 w-4 text-[#D4AF37]" />
-              Table Setup &amp; Cutlery Settings
+              {{ t('checkout.cutleryLabel') }}
             </label>
             <div class="flex flex-wrap gap-2">
               <button
@@ -165,7 +171,7 @@ async function submitOrder() {
                 "
                 @click="cartStore.guestCount = count"
               >
-                {{ count }} {{ count === 1 ? 'Guest' : 'Guests' }}
+                {{ count }} {{ count === 1 ? t('checkout.guestSingular') : t('checkout.guestPlural') }}
               </button>
             </div>
           </div>
@@ -174,12 +180,12 @@ async function submitOrder() {
           <div class="space-y-2">
             <label class="flex items-center gap-2 text-xs uppercase tracking-wider text-amber-300">
               <AlertTriangle class="h-4 w-4 text-[#F5D061]" />
-              Dietary Restrictions &amp; Allergies (Highlighted for Kitchen)
+              {{ t('checkout.allergyLabel') }}
             </label>
             <input
               v-model="cartStore.allergyNotes"
               type="text"
-              placeholder="e.g., Severe peanut allergy, no shellfish, dairy-free..."
+              :placeholder="t('checkout.allergyPlaceholder')"
               class="w-full rounded-xl border border-amber-500/30 bg-[#0A0A0A] px-4 py-3 text-sm text-stone-100 placeholder:text-stone-600 focus:border-[#F5D061] focus:outline-none"
             />
           </div>
@@ -187,12 +193,12 @@ async function submitOrder() {
           <!-- Butler Instructions -->
           <div class="space-y-2">
             <label class="block text-xs uppercase tracking-wider text-stone-400">
-              Butler Delivery Instructions
+              {{ t('checkout.instructionsLabel') }}
             </label>
             <textarea
               v-model="cartStore.specialInstructions"
               rows="2"
-              placeholder="e.g., Please knock gently, set up on balcony terrace..."
+              :placeholder="t('checkout.instructionsPlaceholder')"
               class="w-full rounded-xl border border-amber-500/20 bg-[#0A0A0A] px-4 py-3 text-sm text-stone-100 placeholder:text-stone-600 focus:border-[#D4AF37] focus:outline-none"
             />
           </div>
@@ -200,7 +206,7 @@ async function submitOrder() {
 
         <!-- Payment Method -->
         <GlassCard class="space-y-4">
-          <h2 class="font-serif text-2xl font-semibold text-stone-100">Settlement Method</h2>
+          <h2 class="font-serif text-2xl font-semibold text-stone-100">{{ t('checkout.settlementTitle') }}</h2>
 
           <div class="space-y-3">
             <button
@@ -230,7 +236,7 @@ async function submitOrder() {
       <!-- Right Column: Invoice Summary & PIN Authorization -->
       <div class="lg:col-span-2">
         <GlassCard class="sticky top-24 space-y-5">
-          <h2 class="font-serif text-2xl font-semibold text-stone-100">Order Summary</h2>
+          <h2 class="font-serif text-2xl font-semibold text-stone-100">{{ t('checkout.orderSummary') }}</h2>
 
           <div class="space-y-3 border-b border-white/10 pb-4">
             <div
@@ -241,7 +247,7 @@ async function submitOrder() {
               <div>
                 <p class="text-stone-200">
                   <span class="font-semibold text-[#F5D061]">{{ entry.quantity }}x</span>
-                  {{ entry.name }}
+                  {{ localized(entry, 'name') }}
                 </p>
                 <p
                   v-for="mod in entry.selectedModifiers || []"
@@ -265,7 +271,7 @@ async function submitOrder() {
 
           <!-- Butler Gratuity -->
           <div class="space-y-2">
-            <p class="text-xs uppercase tracking-wider text-stone-400">Butler Gratuity (Optional)</p>
+            <p class="text-xs uppercase tracking-wider text-stone-400">{{ t('checkout.gratuityLabel') }}</p>
             <div class="grid grid-cols-4 gap-2">
               <button
                 v-for="preset in tipPresets"
@@ -279,7 +285,7 @@ async function submitOrder() {
                 "
                 @click="tipAmount = preset"
               >
-                {{ preset === 0 ? 'None' : formatMoney(preset) }}
+                {{ preset === 0 ? t('checkout.gratuityNone') : formatMoney(preset) }}
               </button>
             </div>
           </div>
@@ -292,7 +298,7 @@ async function submitOrder() {
             <label class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#F5D061]">
               <span class="flex items-center gap-1.5">
                 <KeyRound class="h-3.5 w-3.5" />
-                Suite Check-In PIN
+                {{ t('checkout.pinLabel') }}
               </span>
               <span v-if="qrSessionStore.demoPinHint" class="font-mono text-[11px] text-stone-400">
                 Demo: {{ qrSessionStore.demoPinHint }}
@@ -303,35 +309,35 @@ async function submitOrder() {
               type="password"
               inputmode="numeric"
               maxlength="10"
-              placeholder="Last 4 digits of phone / check-in PIN"
+              :placeholder="t('checkout.pinPlaceholder')"
               class="w-full rounded-xl border border-amber-500/25 bg-[#121212] px-3.5 py-2.5 text-center font-mono text-base tracking-[0.35em] text-[#F5D061] placeholder:tracking-normal placeholder:text-xs placeholder:text-stone-500 focus:border-[#F5D061] focus:outline-none"
             />
             <p v-if="pinError" class="text-xs text-rose-400">{{ pinError }}</p>
             <p v-else class="text-[11px] text-stone-500">
-              Verified securely via <code class="text-stone-400">VerifyRoomToken</code> before folio posting.
+              {{ t('checkout.pinHelper') }}
             </p>
           </div>
 
           <!-- Totals -->
           <div class="space-y-2 border-t border-white/10 pt-4 text-sm">
             <div class="flex justify-between text-stone-400">
-              <span>Subtotal</span>
+              <span>{{ t('checkout.subtotal') }}</span>
               <span>{{ formatMoney(cartStore.subtotal) }}</span>
             </div>
             <div class="flex justify-between text-stone-400">
-              <span>Service Charge (10%)</span>
+              <span>{{ t('checkout.serviceCharge') }}</span>
               <span>{{ formatMoney(serviceCharge) }}</span>
             </div>
             <div class="flex justify-between text-stone-400">
-              <span>Hotel &amp; Culinary Tax (5%)</span>
+              <span>{{ t('checkout.tax') }}</span>
               <span>{{ formatMoney(taxAmount) }}</span>
             </div>
             <div v-if="tipAmount > 0" class="flex justify-between text-stone-400">
-              <span>Butler Gratuity</span>
+              <span>{{ t('checkout.gratuity') }}</span>
               <span>{{ formatMoney(tipAmount) }}</span>
             </div>
             <div class="flex justify-between border-t border-amber-500/20 pt-3 text-base font-semibold">
-              <span class="text-stone-100">Total Amount</span>
+              <span class="text-stone-100">{{ t('checkout.totalAmount') }}</span>
               <span class="font-serif text-2xl luxury-gold-text">{{ formatMoney(grandTotal) }}</span>
             </div>
           </div>
@@ -339,7 +345,7 @@ async function submitOrder() {
           <GoldButton class="w-full py-3.5" :disabled="submitting" @click="submitOrder">
             <Loader2 v-if="submitting" class="h-4 w-4 animate-spin" />
             <ShieldCheck v-else class="h-4 w-4" />
-            Confirm Suite Dining Order
+            {{ t('checkout.confirmOrder') }}
           </GoldButton>
         </GlassCard>
       </div>

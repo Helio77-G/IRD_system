@@ -3,7 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\RoomOrder;
-use App\Services\TelegramBotService;
+use App\Services\TelegramNotificationService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -15,12 +15,8 @@ class SendTelegramOrderAlertJob implements ShouldQueue
 
     public function __construct(public RoomOrder $order) {}
 
-    public function handle(TelegramBotService $telegramBotService): void
+    public function handle(TelegramNotificationService $telegramService): void
     {
-        $messageId = $telegramBotService->sendNewOrderAlert($this->order);
-
-        if ($messageId) {
-            $this->order->update(['telegram_message_id' => $messageId]);
-        }
+        $telegramService->sendOrderCreatedNotification($this->order);
     }
 }

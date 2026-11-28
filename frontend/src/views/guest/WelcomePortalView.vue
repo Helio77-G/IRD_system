@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   ArrowRight,
@@ -14,10 +14,10 @@ import { toast } from 'vue-sonner'
 import GlassCard from '@/components/common/GlassCard.vue'
 import GoldButton from '@/components/common/GoldButton.vue'
 import apiClient from '@/services/apiClient'
-import { useQrSessionStore } from '@/stores/qrSessionStore'
+import { useI18n } from '@/composables/useI18n'
 
 const router = useRouter()
-const qrSessionStore = useQrSessionStore()
+const { t } = useI18n()
 
 const apiStatus = ref('checking')
 const hotelName = ref('The Aurelia Grand Luxury Hotel')
@@ -36,11 +36,7 @@ async function checkBackendHealth() {
 }
 
 function enterGuestPortal() {
-  if (qrSessionStore.hasActiveSession) {
-    router.push({ name: 'guest.menu' })
-  } else {
-    router.push({ name: 'guest.qrEntry' })
-  }
+  router.push({ name: 'guest.qrEntry' })
 }
 
 function handleModuleClick(mod) {
@@ -55,12 +51,12 @@ onMounted(() => {
   checkBackendHealth()
 })
 
-const modules = [
+const modules = computed(() => [
   {
-    title: 'Guest QR Dining Portal',
-    subtitle: 'Passwordless in-suite menu browsing, modifiers, checkout & live tracking',
+    title: t('welcome.guestCardTitle'),
+    subtitle: t('welcome.guestCardDesc'),
     icon: QrCode,
-    badge: 'Live · Click to Enter',
+    badge: t('welcome.guestCardBadge'),
     ready: true,
     action: enterGuestPortal,
   },
@@ -68,24 +64,24 @@ const modules = [
     title: 'Kitchen Display System (KDS)',
     subtitle: 'Real-time station tickets, VIP alerts & instant 86 sold-out toggles',
     icon: ChefHat,
-    badge: 'Coming Next',
+    badge: t('welcome.comingNext'),
     ready: false,
   },
   {
     title: 'Butler & Tray Dispatch',
     subtitle: 'White-glove delivery tracking & instant tray collection requests',
     icon: BellRing,
-    badge: 'Coming Next',
+    badge: t('welcome.comingNext'),
     ready: false,
   },
   {
     title: 'Executive Admin & PMS Folio',
     subtitle: 'Room QR management, menu curation & idempotent PMS billing logs',
     icon: ShieldCheck,
-    badge: 'Coming Next',
+    badge: t('welcome.comingNext'),
     ready: false,
   },
-]
+])
 </script>
 
 <template>
@@ -95,30 +91,28 @@ const modules = [
       <div class="max-w-3xl space-y-5">
         <div class="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-[#121212] px-3.5 py-1.5 text-xs uppercase tracking-[0.2em] text-[#F5D061]">
           <Crown class="h-3.5 w-3.5" />
-          Digital In-Room Dining System
+          {{ t('welcome.badge') }}
         </div>
 
         <h1 class="font-serif text-4xl font-semibold leading-tight text-stone-100 md:text-5xl">
-          Bespoke Culinary Service,
-          <span class="luxury-gold-text">Delivered to Your Suite.</span>
+          {{ t('welcome.headlineLead') }}
+          <span class="luxury-gold-text">{{ t('welcome.headlineGold') }}</span>
         </h1>
 
         <p class="text-base leading-relaxed text-stone-400">
-          {{ hotelName }} — Decoupled Laravel REST API &amp; Vue 3 Vanilla JS SPA.
-          Experience passwordless suite QR dining with Deep Obsidian surfaces, Champagne Gold accents,
-          and automated PMS Folio posting.
+          {{ t('welcome.description', { hotel: hotelName }) }}
         </p>
 
         <div class="flex flex-wrap items-center gap-4 pt-2">
           <GoldButton @click="enterGuestPortal">
             <QrCode class="h-4 w-4" />
-            Enter Guest QR Dining Portal
+            {{ t('welcome.enterGuestCta') }}
             <ArrowRight class="h-4 w-4" />
           </GoldButton>
 
           <GoldButton variant="outline" @click="checkBackendHealth">
             <UtensilsCrossed class="h-4 w-4" />
-            Verify API
+            {{ t('welcome.verifyApi') }}
           </GoldButton>
 
           <div class="inline-flex items-center gap-2 rounded-xl border border-amber-500/20 bg-[#121212] px-4 py-2.5 text-xs">
@@ -131,7 +125,7 @@ const modules = [
               }"
             />
             <span class="text-stone-300">
-              Backend API:
+              {{ t('welcome.backendApi') }}:
               <strong class="text-[#F5D061] uppercase">{{ apiStatus }}</strong>
             </span>
           </div>

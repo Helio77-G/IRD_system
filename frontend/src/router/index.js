@@ -20,6 +20,12 @@ const routes = [
         meta: { title: 'Scan Suite QR' },
       },
       {
+        path: 'dine/language',
+        name: 'guest.languageSelect',
+        component: () => import('@/views/guest/LanguageSelectView.vue'),
+        meta: { title: 'Select Language', requiresQrSession: true },
+      },
+      {
         path: 'dine/menu',
         name: 'guest.menu',
         component: () => import('@/views/guest/MenuExploreView.vue'),

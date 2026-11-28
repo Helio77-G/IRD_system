@@ -40,13 +40,19 @@ class GuestDiningFlowTest extends TestCase
             'X-Room-Token' => $sessionToken,
         ];
 
-        // 3. Browse luxury menu (Appetizers, Main Course, Beverages, Desserts)
+        // 3. Switch session language to Burmese ('my') and browse menu with Burmese translations
+        $this->withHeaders($headers)
+            ->patchJson('/api/v1/guest/session/language', ['language' => 'my'])
+            ->assertOk()
+            ->assertJsonPath('session.language', 'my');
+
         $menuRes = $this->withHeaders($headers)
             ->getJson('/api/v1/guest/menu')
             ->assertOk();
 
         $categoryNames = collect($menuRes->json('categories'))->pluck('name')->all();
         $this->assertEquals(['Appetizers', 'Main Course', 'Beverages', 'Desserts'], $categoryNames);
+        $this->assertEquals('အမြည်းဟင်းလျာများ', $menuRes->json('categories.0.name_my'));
 
         // 4. Place order with valid check-in PIN (8801) & verified modifiers ($145 + $35 = $180 subtotal)
         $orderRes = $this->withHeaders($headers)

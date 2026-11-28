@@ -27,6 +27,8 @@ return new class extends Migration
             $table->json('dietary_tags')->nullable();
             $table->json('allergens')->nullable();
             $table->json('modifier_groups')->nullable();
+            $table->unsignedInteger('stock_quantity')->nullable(); // NULL = unlimited daily prep
+            $table->boolean('is_sold_out')->default(false);        // Instant KDS 86 / sold-out flag
             $table->boolean('is_available')->default(true);
             $table->boolean('is_featured')->default(false);
             $table->boolean('is_alcoholic')->default(false);
@@ -34,7 +36,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index(['category_id', 'is_available', 'sort_order']);
+            $table->index(['category_id', 'is_available', 'is_sold_out', 'sort_order'], 'menu_items_cat_avail_idx');
             $table->index(['kitchen_station', 'is_available']);
             $table->index('is_featured');
         });

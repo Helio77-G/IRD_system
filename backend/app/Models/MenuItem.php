@@ -18,9 +18,12 @@ class MenuItem extends Model
         'sku',
         'pms_item_code',
         'name',
+        'name_my',
         'slug',
         'short_description',
+        'short_description_my',
         'description',
+        'description_my',
         'price',
         'currency',
         'image_url',
@@ -30,6 +33,8 @@ class MenuItem extends Model
         'dietary_tags',
         'allergens',
         'modifier_groups',
+        'stock_quantity',
+        'is_sold_out',
         'is_available',
         'is_featured',
         'is_alcoholic',
@@ -46,11 +51,29 @@ class MenuItem extends Model
             'dietary_tags' => 'array',
             'allergens' => 'array',
             'modifier_groups' => 'array',
+            'stock_quantity' => 'integer',
+            'is_sold_out' => 'boolean',
             'is_available' => 'boolean',
             'is_featured' => 'boolean',
             'is_alcoholic' => 'boolean',
             'sort_order' => 'integer',
         ];
+    }
+
+    /**
+     * Check whether this dish can currently fulfill the requested quantity.
+     */
+    public function hasSufficientStock(int $requestedQty): bool
+    {
+        if (! $this->is_available || $this->is_sold_out) {
+            return false;
+        }
+
+        if ($this->stock_quantity !== null && $this->stock_quantity < $requestedQty) {
+            return false;
+        }
+
+        return true;
     }
 
     public function category(): BelongsTo

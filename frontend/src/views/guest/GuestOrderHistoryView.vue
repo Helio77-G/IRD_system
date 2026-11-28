@@ -7,10 +7,12 @@ import GoldButton from '@/components/common/GoldButton.vue'
 import { guestService } from '@/services/guestService'
 import { useQrSessionStore } from '@/stores/qrSessionStore'
 import { useCurrency } from '@/composables/useCurrency'
+import { useI18n } from '@/composables/useI18n'
 
 const router = useRouter()
 const qrSessionStore = useQrSessionStore()
 const { formatMoney } = useCurrency()
+const { t } = useI18n()
 
 const orders = ref([])
 const loading = ref(true)
@@ -32,15 +34,15 @@ onMounted(async () => {
       @click="router.push({ name: 'guest.menu' })"
     >
       <ArrowLeft class="h-4 w-4" />
-      Back to Menu
+      {{ t('orders.backToMenu') }}
     </button>
 
     <div class="flex items-center justify-between">
       <div>
         <h1 class="font-serif text-3xl font-semibold text-stone-100">
-          Suite {{ qrSessionStore.room?.room_number }} Order History
+          {{ t('orders.historyTitle', { room: qrSessionStore.room?.room_number }) }}
         </h1>
-        <p class="text-sm text-stone-400">Track active and previous in-suite culinary requests.</p>
+        <p class="text-sm text-stone-400">{{ t('orders.historySubtitle') }}</p>
       </div>
     </div>
 
@@ -50,8 +52,8 @@ onMounted(async () => {
 
     <GlassCard v-else-if="!orders.length" class="py-12 text-center space-y-4">
       <Receipt class="mx-auto h-10 w-10 text-amber-500/35" />
-      <p class="font-serif text-2xl text-stone-200">No suite orders placed yet</p>
-      <GoldButton @click="router.push({ name: 'guest.menu' })">Browse Culinary Menu</GoldButton>
+      <p class="font-serif text-2xl text-stone-200">{{ t('orders.emptyTitle') }}</p>
+      <GoldButton @click="router.push({ name: 'guest.menu' })">{{ t('orders.browseMenu') }}</GoldButton>
     </GlassCard>
 
     <div v-else class="space-y-4">
@@ -72,7 +74,7 @@ onMounted(async () => {
             </span>
           </div>
           <p class="text-xs text-stone-400">
-            {{ order.items?.length || 0 }} dish(es) ·
+            {{ t('orders.dishCount', { count: order.items?.length || 0 }) }} ·
             {{ new Date(order.created_at).toLocaleString() }}
           </p>
         </div>
