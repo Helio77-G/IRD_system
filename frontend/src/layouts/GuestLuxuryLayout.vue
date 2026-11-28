@@ -1,18 +1,18 @@
 <script setup>
 import { useRouter } from 'vue-router'
-import { Crown, Globe, Sparkles } from 'lucide-vue-next'
-import { toast } from 'vue-sonner'
+import { CheckCircle2, Crown, Sparkles } from 'lucide-vue-next'
 import { useQrSessionStore } from '@/stores/qrSessionStore'
+import { useLocaleStore } from '@/stores/localeStore'
 import { useI18n } from '@/composables/useI18n'
 
 const router = useRouter()
 const qrSessionStore = useQrSessionStore()
+const localeStore = useLocaleStore()
 const { t, locale, changeLanguage } = useI18n()
 
 function toggleLanguage(lang) {
   if (locale.value === lang) return
-  changeLanguage(lang)
-  toast.success(t('language.switchedToast'), { duration: 1500 })
+  changeLanguage(lang, true)
 }
 </script>
 
@@ -24,7 +24,8 @@ function toggleLanguage(lang) {
     />
 
     <header class="sticky top-0 z-30 border-b border-amber-500/15 bg-[#0A0A0A]/80 backdrop-blur-md">
-      <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <div class="relative mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+        <!-- Left: Luxury Logo -->
         <button
           type="button"
           aria-label="The Aurelia Grand"
@@ -32,7 +33,7 @@ function toggleLanguage(lang) {
           @click="router.push({ name: 'portal.welcome' })"
         >
           <div
-            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-500/30 bg-[#121212] text-[#D4AF37]"
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-500/30 bg-[#121212] text-[#D4AF37] shadow-gold-soft"
           >
             <Sparkles class="h-5 w-5" />
           </div>
@@ -46,32 +47,58 @@ function toggleLanguage(lang) {
           </div>
         </button>
 
-        <div class="flex items-center gap-2.5">
-          <!-- Instant EN | မြန်မာ Language Switcher -->
-          <div
-            class="inline-flex items-center rounded-full border border-amber-500/25 bg-[#121212] p-0.5 text-[11px]"
+        <!-- Center: Inline-Row Navbar Language Toast Alert (Exact same h-9 row as Toggle & Room Badge) -->
+        <div
+          class="pointer-events-none absolute inset-x-0 top-1/2 z-40 flex -translate-y-1/2 justify-center px-3"
+        >
+          <Transition
+            enter-active-class="transition duration-200 ease-out"
+            enter-from-class="opacity-0 -translate-y-3 scale-95"
+            enter-to-class="opacity-100 translate-y-0 scale-100"
+            leave-active-class="transition duration-200 ease-in"
+            leave-from-class="opacity-100 translate-y-0 scale-100"
+            leave-to-class="opacity-0 -translate-y-2 scale-95"
           >
-            <Globe class="ml-2 mr-1 hidden h-3.5 w-3.5 text-[#D4AF37] sm:block" />
+            <div
+              v-if="localeStore.toastVisible"
+              role="status"
+              aria-live="polite"
+              class="flex h-9 max-w-[calc(100%-1rem)] items-center gap-2 whitespace-nowrap rounded-xl border border-[#D4AF37]/45 bg-[#121212]/95 px-3.5 text-xs font-medium text-stone-100 shadow-gold-glow backdrop-blur-md"
+            >
+              <CheckCircle2 class="h-3.5 w-3.5 shrink-0 text-[#F5D061]" />
+              <span class="truncate">{{ localeStore.toastMessage }}</span>
+            </div>
+          </Transition>
+        </div>
+
+        <!-- Right: Language Toggle & Room Number Badge -->
+        <div class="flex items-center gap-2.5">
+          <!-- Symmetrical Luxury Sliding Language Toggle -->
+          <div
+            role="group"
+            aria-label="Language switcher"
+            class="relative grid h-9 w-[124px] grid-cols-2 items-center rounded-xl border border-amber-500/25 bg-white/[0.04] p-1 backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.06)]"
+          >
+            <!-- Smooth Sliding Champagne Gold Thumb -->
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-gradient-to-b from-[#F5D061] via-[#DFB93F] to-[#B99220] shadow-[0_2px_12px_rgba(212,175,55,0.35)] ring-1 ring-inset ring-white/30 transition-transform duration-300 ease-out"
+              :class="locale === 'my' ? 'translate-x-full' : 'translate-x-0'"
+            />
+
             <button
               type="button"
-              class="rounded-full px-2.5 py-1 font-semibold transition-all"
-              :class="
-                locale === 'en'
-                  ? 'bg-[#D4AF37] text-[#0A0A0A]'
-                  : 'text-stone-400 hover:text-stone-200'
-              "
+              class="relative z-10 flex h-full items-center justify-center text-[11px] font-semibold leading-none tracking-wider transition-colors duration-200"
+              :class="locale === 'en' ? 'text-[#0A0A0A]' : 'text-stone-400 hover:text-stone-100'"
               @click="toggleLanguage('en')"
             >
               EN
             </button>
+
             <button
               type="button"
-              class="rounded-full px-2.5 py-1 font-semibold transition-all"
-              :class="
-                locale === 'my'
-                  ? 'bg-[#D4AF37] text-[#0A0A0A]'
-                  : 'text-stone-400 hover:text-stone-200'
-              "
+              class="relative z-10 flex h-full items-center justify-center text-[11px] font-semibold leading-none transition-colors duration-200"
+              :class="locale === 'my' ? 'text-[#0A0A0A]' : 'text-stone-400 hover:text-stone-100'"
               @click="toggleLanguage('my')"
             >
               မြန်မာ
@@ -81,7 +108,7 @@ function toggleLanguage(lang) {
           <button
             v-if="qrSessionStore.hasActiveSession"
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-[#D4AF37]/15 px-3 py-1.5 text-xs font-semibold text-[#F5D061]"
+            class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-500/35 bg-[#D4AF37]/12 px-3 text-xs font-semibold text-[#F5D061] transition-all hover:border-[#F5D061]/60 hover:bg-[#D4AF37]/20"
             @click="router.push({ name: 'guest.menu' })"
           >
             <Crown v-if="qrSessionStore.room?.is_vip" class="h-3.5 w-3.5" />
@@ -90,7 +117,7 @@ function toggleLanguage(lang) {
 
           <span
             v-else
-            class="hidden rounded-full border border-amber-500/25 bg-white/5 px-3 py-1 text-xs font-medium text-[#F5D061] md:inline-block"
+            class="hidden h-9 items-center rounded-xl border border-amber-500/20 bg-white/[0.04] px-3.5 text-xs font-medium text-[#F5D061] md:inline-flex"
           >
             {{ t('brand.conciergeBadge') }}
           </span>

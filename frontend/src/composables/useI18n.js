@@ -8,9 +8,13 @@ export function useI18n() {
   const qrSessionStore = useQrSessionStore()
   const { locale, isBurmese, hasChosenLanguage } = storeToRefs(localeStore)
 
-  function changeLanguage(lang) {
+  function changeLanguage(lang, showToast = true) {
     // Instant optimistic language switch (0ms UI transition)
     localeStore.setLocale(lang)
+
+    if (showToast) {
+      localeStore.showNavbarToast(localeStore.t('language.switchedToast'), 1600)
+    }
 
     // Sync guest preference to Laravel backend asynchronously in the background
     if (qrSessionStore.hasActiveSession) {

@@ -22,7 +22,7 @@ export const messages = {
     qrEntry: {
       backToPortal: 'Back to Portal',
       resumeSuite: 'Resume Suite {room}',
-      badge: 'Suite QR & Dynamic PMS Token',
+      badge: 'Suite QR Access',
       title: 'Scan Your In-Suite QR Stand',
       subtitle:
         'Select an occupied suite below to simulate scanning the physical suite QR stand. You will be prompted to choose English or Burmese immediately after scanning.',
@@ -189,7 +189,7 @@ export const messages = {
     qrEntry: {
       backToPortal: 'မူလစာမျက်နှာသို့ ပြန်မည်',
       resumeSuite: 'အခန်း {room} သို့ ပြန်ဝင်မည်',
-      badge: 'အခန်း QR နှင့် Dynamic PMS Token',
+      badge: 'အခန်း QR ဝင်ရောက်မှု',
       title: 'သင့်အခန်းတွင်းရှိ QR Code ကို Scan ဖတ်ပါ',
       subtitle:
         'အောက်ပါ ဧည့်သည်တည်းခိုနေသော အခန်းတစ်ခန်းကို ရွေးချယ်၍ QR Scan ဖတ်ခြင်းကို စမ်းသပ်ပါ။ Scan ဖတ်ပြီးသည်နှင့် English သို့မဟုတ် မြန်မာဘာသာ ရွေးချယ်သည့် Card နှစ်ခု ချက်ချင်းကျလာပါမည်။',

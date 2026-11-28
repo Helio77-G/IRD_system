@@ -87,11 +87,13 @@ const modules = computed(() => [
 <template>
   <div class="space-y-10">
     <!-- Hero Glass Section -->
-    <GlassCard class="relative overflow-hidden p-8 md:p-12">
+    <GlassCard :padded="false" class="relative overflow-hidden p-6 sm:p-8 md:p-12">
       <div class="max-w-3xl space-y-5">
-        <div class="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-[#121212] px-3.5 py-1.5 text-xs uppercase tracking-[0.2em] text-[#F5D061]">
-          <Crown class="h-3.5 w-3.5" />
-          {{ t('welcome.badge') }}
+        <div
+          class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-500/30 bg-[#121212] px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-[#F5D061] sm:px-3.5 sm:text-xs sm:tracking-[0.18em]"
+        >
+          <Crown class="h-3.5 w-3.5 shrink-0" />
+          <span>{{ t('welcome.badge') }}</span>
         </div>
 
         <h1 class="font-serif text-4xl font-semibold leading-tight text-stone-100 md:text-5xl">

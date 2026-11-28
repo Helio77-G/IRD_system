@@ -2,11 +2,15 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { messages } from '@/locales/messages'
 
+let toastTimer = null
+
 export const useLocaleStore = defineStore(
   'locale',
   () => {
     const locale = ref('en')
     const hasChosenLanguage = ref(false)
+    const toastVisible = ref(false)
+    const toastMessage = ref('')
 
     const isBurmese = computed(() => locale.value === 'my')
 
@@ -15,6 +19,19 @@ export const useLocaleStore = defineStore(
       locale.value = normalized
       hasChosenLanguage.value = true
       document.documentElement.lang = normalized
+    }
+
+    function showNavbarToast(message, durationMs = 1600) {
+      if (toastTimer) {
+        clearTimeout(toastTimer)
+      }
+      toastMessage.value = message
+      toastVisible.value = true
+
+      toastTimer = setTimeout(() => {
+        toastVisible.value = false
+        toastTimer = null
+      }, durationMs)
     }
 
     function resetChoice() {
@@ -46,13 +63,18 @@ export const useLocaleStore = defineStore(
       locale,
       hasChosenLanguage,
       isBurmese,
+      toastVisible,
+      toastMessage,
       setLocale,
+      showNavbarToast,
       resetChoice,
       t,
       localized,
     }
   },
   {
-    persist: true,
+    persist: {
+      paths: ['locale', 'hasChosenLanguage'],
+    },
   }
 )

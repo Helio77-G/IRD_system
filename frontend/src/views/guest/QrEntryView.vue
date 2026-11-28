@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, Crown, DoorClosed, KeyRound, Loader2, Lock, QrCode, Sparkles } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, Crown, DoorClosed, KeyRound, Loader2, Lock, QrCode, Sparkles } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import GlassCard from '@/components/common/GlassCard.vue'
 import GoldButton from '@/components/common/GoldButton.vue'
@@ -68,44 +68,49 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="space-y-8">
-    <div class="flex items-center justify-between">
+  <div class="space-y-6 sm:space-y-8">
+    <!-- Top Action Bar -->
+    <div class="flex items-center justify-between gap-3">
       <button
         type="button"
-        class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-stone-400 hover:text-[#F5D061]"
+        class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-stone-300 transition-all hover:border-amber-500/35 hover:text-[#F5D061]"
         @click="router.push({ name: 'portal.welcome' })"
       >
-        <ArrowLeft class="h-4 w-4" />
-        {{ t('qrEntry.backToPortal') }}
+        <ArrowLeft class="h-3.5 w-3.5" />
+        <span>{{ t('qrEntry.backToPortal') }}</span>
       </button>
 
-      <GoldButton
+      <button
         v-if="qrSessionStore.hasActiveSession"
-        variant="outline"
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-[#D4AF37]/15 px-3.5 py-1.5 text-[11px] font-semibold text-[#F5D061] shadow-gold-soft transition-all hover:-translate-y-0.5 hover:bg-[#D4AF37]/25"
         @click="router.push({ name: 'guest.menu' })"
       >
-        {{ t('qrEntry.resumeSuite', { room: qrSessionStore.room?.room_number }) }}
-      </GoldButton>
+        <span>{{ t('qrEntry.resumeSuite', { room: qrSessionStore.room?.room_number }) }}</span>
+        <ArrowRight class="h-3 w-3" />
+      </button>
     </div>
 
     <!-- Header Banner -->
-    <GlassCard class="p-8">
-      <div class="max-w-2xl space-y-3">
-        <div class="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-[#121212] px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-[#F5D061]">
-          <QrCode class="h-3.5 w-3.5" />
-          {{ t('qrEntry.badge') }}
+    <GlassCard :padded="false" class="luxury-fly-card p-5 sm:p-7">
+      <div class="max-w-2xl space-y-2.5">
+        <div
+          class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-500/30 bg-[#121212] px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[#F5D061] sm:px-3 sm:text-[11px] sm:tracking-[0.16em]"
+        >
+          <QrCode class="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+          <span>{{ t('qrEntry.badge') }}</span>
         </div>
-        <h1 class="font-serif text-3xl font-semibold text-stone-100 md:text-4xl">
+        <h1 class="font-serif text-xl font-semibold leading-snug text-stone-100 sm:text-3xl">
           {{ t('qrEntry.title') }}
         </h1>
-        <p class="text-sm leading-relaxed text-stone-400">
+        <p class="text-xs leading-relaxed text-stone-400 sm:text-sm">
           {{ t('qrEntry.subtitle') }}
         </p>
       </div>
 
       <div
         v-if="errorMessage"
-        class="mt-5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+        class="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200 sm:text-sm"
       >
         {{ errorMessage }}
       </div>
@@ -116,30 +121,29 @@ onMounted(async () => {
       <Loader2 class="h-6 w-6 animate-spin" />
     </div>
 
-    <div v-else class="grid gap-5 md:grid-cols-2">
-      <GlassCard
+    <div v-else class="grid gap-4 sm:gap-5 md:grid-cols-2">
+      <div
         v-for="suite in demoRooms"
         :key="suite.id"
-        hoverable
-        class="flex flex-col justify-between gap-5"
+        class="luxury-fly-card group flex flex-col justify-between gap-4 p-4 sm:p-6"
       >
-        <div class="space-y-3">
+        <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="font-serif text-2xl font-bold text-[#F5D061]">
+              <span class="font-serif text-xl font-bold text-[#F5D061] sm:text-2xl">
                 {{ t('brand.suiteLabel', { room: suite.room_number }) }}
               </span>
               <span
                 v-if="suite.is_vip"
-                class="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-[#D4AF37]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-[#F5D061]"
+                class="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-[#D4AF37]/15 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-widest text-[#F5D061] sm:text-[10px]"
               >
-                <Crown class="h-3 w-3" />
+                <Crown class="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                 VIP
               </span>
             </div>
 
             <span
-              class="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+              class="rounded-full px-2.5 py-0.5 text-[10px] font-medium sm:text-[11px]"
               :class="
                 suite.status === 'occupied'
                   ? 'border border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
@@ -151,19 +155,19 @@ onMounted(async () => {
           </div>
 
           <div>
-            <p class="text-sm font-medium text-stone-200">{{ suite.room_type }}</p>
-            <p class="text-xs text-stone-400">
+            <p class="text-xs font-medium text-stone-200 sm:text-sm">{{ suite.room_type }}</p>
+            <p class="text-[11px] text-stone-400 sm:text-xs">
               {{ suite.wing }} · Floor {{ suite.floor }}
             </p>
           </div>
 
-          <div class="space-y-1 text-xs text-stone-300">
+          <div class="space-y-1 text-[11px] text-stone-300 sm:text-xs">
             <p>
               <span class="text-stone-500">{{ t('qrEntry.registeredGuest') }}: </span>
               {{ suite.current_guest_name || t('qrEntry.unoccupiedText') }}
             </p>
             <p v-if="suite.status === 'occupied'" class="flex items-center gap-1.5 text-stone-400">
-              <Lock class="h-3 w-3 text-[#D4AF37]" />
+              <Lock class="h-3 w-3 shrink-0 text-[#D4AF37]" />
               <span v-if="suite.pin_required">
                 {{ t('qrEntry.pinRequiredHint', { pin: suite.demo_pin_hint }) }}
               </span>
@@ -172,32 +176,43 @@ onMounted(async () => {
           </div>
         </div>
 
-        <GoldButton
-          :variant="suite.status === 'occupied' ? 'solid' : 'outline'"
+        <button
+          type="button"
           :disabled="startingToken === suite.qr_secret_token"
-          class="w-full"
+          class="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all duration-300 sm:py-3 sm:text-sm"
+          :class="
+            suite.status === 'occupied'
+              ? 'luxury-fly-btn'
+              : 'border border-amber-500/30 bg-white/[0.04] text-[#F5D061] hover:-translate-y-0.5 hover:border-[#F5D061]/60 hover:bg-[#D4AF37]/10'
+          "
           @click="activateSuiteSession(suite.qr_secret_token, suite.demo_pin_hint)"
         >
           <Loader2
             v-if="startingToken === suite.qr_secret_token"
-            class="h-4 w-4 animate-spin"
+            class="h-3.5 w-3.5 animate-spin sm:h-4 sm:w-4"
           />
-          <Sparkles v-else-if="suite.status === 'occupied'" class="h-4 w-4" />
-          <DoorClosed v-else class="h-4 w-4" />
-          {{
-            suite.status === 'occupied'
-              ? t('qrEntry.enterSuiteBtn', { room: suite.room_number })
-              : t('qrEntry.testVacantBtn')
-          }}
-        </GoldButton>
-      </GlassCard>
+          <Sparkles v-else-if="suite.status === 'occupied'" class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <DoorClosed v-else class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <span>
+            {{
+              suite.status === 'occupied'
+                ? t('qrEntry.enterSuiteBtn', { room: suite.room_number })
+                : t('qrEntry.testVacantBtn')
+            }}
+          </span>
+          <ArrowRight
+            v-if="suite.status === 'occupied'"
+            class="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
+          />
+        </button>
+      </div>
     </div>
 
     <!-- Manual Token Input -->
-    <GlassCard>
+    <GlassCard :padded="false" class="p-4 sm:p-6">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div class="flex-1 space-y-1.5">
-          <label class="flex items-center gap-1.5 text-xs uppercase tracking-wider text-stone-400">
+          <label class="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-stone-400">
             <KeyRound class="h-3.5 w-3.5 text-[#D4AF37]" />
             {{ t('qrEntry.manualLabel') }}
           </label>
@@ -205,11 +220,12 @@ onMounted(async () => {
             v-model="manualToken"
             type="text"
             :placeholder="t('qrEntry.manualPlaceholder')"
-            class="w-full rounded-xl border border-amber-500/20 bg-[#0A0A0A] px-4 py-2.5 text-sm text-stone-100 placeholder:text-stone-600 focus:border-[#D4AF37] focus:outline-none"
+            class="w-full rounded-xl border border-amber-500/20 bg-[#0A0A0A] px-3.5 py-2 text-xs text-stone-100 placeholder:text-stone-600 focus:border-[#D4AF37] focus:outline-none sm:px-4 sm:py-2.5 sm:text-sm"
           />
         </div>
         <GoldButton
           variant="outline"
+          class="text-xs sm:text-sm"
           :disabled="!manualToken.trim() || Boolean(startingToken)"
           @click="activateSuiteSession(manualToken.trim())"
         >
